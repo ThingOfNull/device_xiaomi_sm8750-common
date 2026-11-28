@@ -127,8 +127,8 @@ BOARD_VENDOR_SEPOLICY_DIRS += $(COMMON_PATH)/sepolicy/vendor
 # The stock firmware used as the runtime/vendor baseline reports this SPL in
 # bootloader. Keep AVB rollback indexes at or above that value; otherwise the
 # bootloader can reject freshly flashed inactive slots before Android starts.
-XIAOMI_SM8750_SECURITY_PATCH := 2026-02-01
-XIAOMI_SM8750_SECURITY_PATCH_TIMESTAMP := 1769904000
+XIAOMI_SM8750_SECURITY_PATCH := 2026-08-01
+XIAOMI_SM8750_SECURITY_PATCH_TIMESTAMP := 1785542400
 
 BOOT_SECURITY_PATCH := $(XIAOMI_SM8750_SECURITY_PATCH)
 VENDOR_SECURITY_PATCH := $(XIAOMI_SM8750_SECURITY_PATCH)
