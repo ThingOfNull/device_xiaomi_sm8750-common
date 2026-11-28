@@ -504,6 +504,10 @@ on boot
     chmod 664 /sys/devices/platform/soc/1d84000.ufshc/ufscld/trigger
     #END Memory_CLD
 
+    # Bringup debug: enable ADB early before framework startup
+    setprop sys.usb.config adb
+    start adbd
+
 on property:vendor.display.lcd_density=560
    setprop dalvik.vm.heapgrowthlimit 256m
 
