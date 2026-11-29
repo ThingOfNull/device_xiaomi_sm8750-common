@@ -7,6 +7,7 @@
 #define LOG_TAG "UdfpsHandler.xiaomi_sm8750"
 
 #include <aidl/android/hardware/biometrics/fingerprint/BnFingerprint.h>
+#include <android-base/file.h>
 #include <android-base/logging.h>
 #include <android-base/properties.h>
 #include <android-base/unique_fd.h>
@@ -20,7 +21,6 @@
 #define COMMAND_FOD_PRESS_Y 3
 #define PARAM_FOD_PRESSED 1
 #define PARAM_FOD_RELEASED 0
-#define QCOM_ACQUIRED_RETRY 28
 #define QCOM_ACQUIRED_WAIT_FOR_FINGER_UP 201
 #define QCOM_ACQUIRED_CAPTURE_COMPLETE 202
 
@@ -28,10 +28,14 @@ using ::aidl::android::hardware::biometrics::fingerprint::AcquiredInfo;
 
 namespace {
 
-template <typename T>
-static void set(const std::string& path, const T& value) {
-    std::ofstream file(path);
-    file << value;
+constexpr char kQcomIntr2Path[] = "/sys/bus/platform/devices/soc:xiaomi_fingerprint/intr2";
+constexpr char kFingerdownPath[] = "/sys/bus/platform/devices/soc:xiaomi_fingerprint/fingerdown";
+
+void writeSysfsState(const char* path, bool active) {
+    const char* value = active ? "1" : "0";
+    if (!android::base::WriteStringToFile(value, path)) {
+        PLOG(ERROR) << "Failed to write '" << value << "' to " << path;
+    }
 }
 
 }  // anonymous namespace
@@ -50,6 +54,10 @@ class SM8750UdfpsHandler : public UdfpsHandler {
             LOG(ERROR) << __func__ << ": fingerprint HAL extCmd is unavailable";
             return;
         }
+        if (mIsQcomUs) {
+            writeSysfsState(kQcomIntr2Path, true);
+            writeSysfsState(kFingerdownPath, true);
+        }
         mDevice->extCmd(mDevice, COMMAND_FOD_PRESS_X, x);
         mDevice->extCmd(mDevice, COMMAND_FOD_PRESS_Y, y);
         mDevice->extCmd(mDevice, COMMAND_FOD_PRESS_STATUS, PARAM_FOD_PRESSED);
@@ -61,6 +69,10 @@ class SM8750UdfpsHandler : public UdfpsHandler {
             LOG(ERROR) << __func__ << ": fingerprint HAL extCmd is unavailable";
             return;
         }
+        if (mIsQcomUs) {
+            writeSysfsState(kQcomIntr2Path, false);
+            writeSysfsState(kFingerdownPath, false);
+        }
         mDevice->extCmd(mDevice, COMMAND_FOD_PRESS_X, 0);
         mDevice->extCmd(mDevice, COMMAND_FOD_PRESS_Y, 0);
         mDevice->extCmd(mDevice, COMMAND_FOD_PRESS_STATUS, PARAM_FOD_RELEASED);
@@ -69,8 +81,7 @@ class SM8750UdfpsHandler : public UdfpsHandler {
     void onAcquired(int32_t result, int32_t vendorCode) {
         LOG(DEBUG) << __func__ << " result: " << result << " vendorCode: " << vendorCode;
         if (static_cast<AcquiredInfo>(result) == AcquiredInfo::VENDOR &&
-            ((mIsQcomUs && vendorCode == QCOM_ACQUIRED_RETRY) ||
-             vendorCode == QCOM_ACQUIRED_WAIT_FOR_FINGER_UP ||
+            (vendorCode == QCOM_ACQUIRED_WAIT_FOR_FINGER_UP ||
              vendorCode == QCOM_ACQUIRED_CAPTURE_COMPLETE)) {
             onFingerUp();
         }
