@@ -26,9 +26,3 @@ persist.sys.wfd.virtual=0
 # RKPD
 remote_provisioning.enable_rkpd=true
 remote_provisioning.hostname=remoteprovisioning.googleapis.com
-
-# Bringup debug: keep ADB enabled and persist logcat across boots
-persist.sys.usb.config=adb
-persist.logd.logpersistd=logcatd
-persist.logd.logpersistd.size=16
-persist.logd.size=4M
