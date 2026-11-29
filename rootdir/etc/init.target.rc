@@ -504,7 +504,10 @@ on boot
     chmod 664 /sys/devices/platform/soc/1d84000.ufshc/ufscld/trigger
     #END Memory_CLD
 
-    # Bringup debug: enable ADB early before framework startup
+    # Bringup debug: enable early configfs root ADB before framework startup
+    setprop sys.usb.controller ${vendor.usb.controller}
+    setprop sys.usb.configfs 1
+    setprop service.adb.root 1
     setprop sys.usb.config adb
     start adbd
 
