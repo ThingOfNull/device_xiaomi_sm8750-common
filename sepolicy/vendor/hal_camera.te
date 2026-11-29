@@ -39,11 +39,13 @@ allow hal_camera_server vendor_sysfs_xm_power:file rw_file_perms;
 
 allow platform_app hal_aidlbgservice_service:service_manager find;
 binder_call(platform_app, hal_camera_default)
+binder_call(hal_camera_default, platform_app)
 get_prop(platform_app, vendor_camera_sensor_prop)
 get_prop(platform_app, vendor_displayfeature_prop)
 
 allow hal_camera_default cgroup:file { open write };
 allow hal_camera_default self:process execmem;
+allow hal_camera_default proc_meminfo:file r_file_perms;
 allow hal_camera_default proc_pressure_io:file r_file_perms;
 allow hal_camera_default proc_pressure_cpu:file r_file_perms;
 allow hal_camera_default vendor_sysfs_battery_supply:dir search;

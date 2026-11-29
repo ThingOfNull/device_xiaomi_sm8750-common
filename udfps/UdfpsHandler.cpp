@@ -80,6 +80,14 @@ class SM8750UdfpsHandler : public UdfpsHandler {
 
     void onAcquired(int32_t result, int32_t vendorCode) {
         LOG(DEBUG) << __func__ << " result: " << result << " vendorCode: " << vendorCode;
+        // Qualcomm 3D Sonic ultrasonic (qcom_us) triggers airImageCaptureV2 immediately on
+        // onPointerUp. Synthesizing onFingerUp() on CAPTURE_COMPLETE (~200-250ms before the
+        // user physically lifts) causes QFP to calibrate air background with the finger still
+        // on the sensor, corrupting enrollment (~75%, info-status -25 -> enrollCancel).
+        // Stock mfp-daemon only deasserts intr2/fingerdown on real onPointerUp and cancel.
+        if (mIsQcomUs) {
+            return;
+        }
         if (static_cast<AcquiredInfo>(result) == AcquiredInfo::VENDOR &&
             (vendorCode == QCOM_ACQUIRED_WAIT_FOR_FINGER_UP ||
              vendorCode == QCOM_ACQUIRED_CAPTURE_COMPLETE)) {
