@@ -213,6 +213,18 @@ blob_fixups: blob_fixups_user_type = {
        'vendor/lib64/liblistensoundmodel2vendor.so',
     ): blob_fixup()
         .replace_needed('libtensorflowlite_c.so', 'libtensorflowlite_c_vendor.so'),
+    (
+       'vendor/lib64/libqcrilNr.so',
+    ): blob_fixup()
+        .binary_regex_replace(
+            b'\x68\x8a\x40\x39\x89\x02\x80\x52\x1f\x05\x00\x72\xc8\x03\x80\x52',
+            b'\x68\x8a\x40\x39\x89\x02\x80\x52\x1f\x05\x00\x72\x88\x02\x80\x52',
+        ),
+    (
+       'vendor/etc/wifi/peach/WCNSS_qcom_cfg.ini',
+       'vendor/etc/wifi/peach_v2/WCNSS_qcom_cfg.ini',
+    ): blob_fixup()
+        .regex_replace('enable_bus_suspend_in_sap_mode=1', 'enable_bus_suspend_in_sap_mode=0'),
 }  # fmt: skip
 
 module = ExtractUtilsModule(

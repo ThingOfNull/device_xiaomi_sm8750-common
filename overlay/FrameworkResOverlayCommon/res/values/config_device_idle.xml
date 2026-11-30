@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Restore standard Android Deep Doze timing so mobile data apps are not
+         cut off by fw_dozable 60 seconds after screen-off while keeping Light Doze active. -->
+    <integer name="device_idle_inactive_to_ms">1800000</integer>
+    <integer name="device_idle_sensing_to_ms">240000</integer>
+    <integer name="device_idle_locating_to_ms">30000</integer>
+    <integer name="device_idle_motion_inactive_to_ms">600000</integer>
+    <integer name="device_idle_idle_after_inactive_to_ms">1800000</integer>
+</resources>
