@@ -323,7 +323,9 @@ ndk::ScopedAStatus Session::cancel() {
     int ret = mDevice->cancel(mDevice);
 
     if (ret == 0) {
+#ifndef IMPL_V2
         mCb->onError(Error::CANCELED, 0 /* vendorCode */);
+#endif
         return ndk::ScopedAStatus::ok();
     }
 

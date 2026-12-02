@@ -1,0 +1,11 @@
+# Allow loc_launcher (vendor_location) to launch and manage xtra-daemon and lowi-server
+domain_auto_trans(vendor_location, vendor_location_xtra_daemon_exec, vendor_location_xtra_daemon)
+allow vendor_location_xtra_daemon vendor_location:fd use;
+
+domain_auto_trans(vendor_location, vendor_location_lowi_server_exec, vendor_location_lowi_server)
+allow vendor_location_lowi_server vendor_location:fd use;
+
+allow vendor_location {
+    vendor_location_xtra_daemon
+    vendor_location_lowi_server
+}:process { signal sigkill sigstop };

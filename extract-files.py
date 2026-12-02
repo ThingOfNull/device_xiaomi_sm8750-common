@@ -221,6 +221,22 @@ blob_fixups: blob_fixups_user_type = {
             b'\x68\x8a\x40\x39\x89\x02\x80\x52\x1f\x05\x00\x72\x88\x02\x80\x52',
         ),
     (
+       'vendor/bin/xtra-daemon',
+    ): blob_fixup()
+        # Force native AOSP downloader instead of QTI QCC-V enhanced framework
+        .binary_regex_replace(
+            b'\xc0\x02\x3f\xd6\x1f\x00\x00\x71\xf4\x07\x9f\x1a\xa0\x1a\x40\xb9',
+            b'\xc0\x02\x3f\xd6\x1f\x00\x00\x71\xf4\x03\x1f\x2a\xa0\x1a\x40\xb9',
+        ),
+    (
+       'vendor/lib64/libpal_net_if.so',
+    ): blob_fixup()
+        # Skip blocking CACertService AIDL lookup (not shipped in LineageOS) and use built-in trusted root CAs
+        .binary_regex_replace(
+            b'\xf4\x02\x00\x36\x61\x3e\x40\xf9\x20\x00\x80\x52\xbe\x00\x00\x94',
+            b'\x17\x00\x00\x14\x61\x3e\x40\xf9\x20\x00\x80\x52\xbe\x00\x00\x94',
+        ),
+    (
        'vendor/etc/wifi/peach/WCNSS_qcom_cfg.ini',
        'vendor/etc/wifi/peach_v2/WCNSS_qcom_cfg.ini',
     ): blob_fixup()
